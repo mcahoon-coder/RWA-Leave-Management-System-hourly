@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from flask import current_app
 
-def parse_holidays():
+def _parse_holidays():
     holidays = set()
     for ds in current_app.config.get("HOLIDAYS", []):
         try:
@@ -16,7 +16,7 @@ def workdays_between(start: date, end: date) -> int:
         start, end = end, start
     total = 0
     day = start
-    holidays = parse_holidays()
+    holidays = _parse_holidays()
     while day <= end:
         if day.weekday() < 5 and day not in holidays:
             total += 1

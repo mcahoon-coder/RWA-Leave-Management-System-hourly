@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from flask_login import UserMixin
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import Integer, String, Date, DateTime, Enum, ForeignKey, Float, Text
@@ -18,10 +18,10 @@ class User(Base, UserMixin):
     email: Mapped[str] = mapped_column("email", String(120), unique=True, nullable=False)
     name: Mapped[str] = mapped_column("name", String(120), nullable=False)
     password_hash: Mapped[str] = mapped_column("password_hash", String(255), nullable=False)
-    role: Mapped[Role] = mapped_column("role", Enum(Role), nullable=False, default=Role.employee)
+    role: Mapped[Role] = mapped_column("role", Enum(Role), default=Role.employee, nullable=False)
 
     balance: Mapped["LeaveBalance"] = relationship(back_populates="user", uselist=False)
-    requests: Mapped[list["LeaveRequest"]] = relationship(back_populates="user")
+    requests: Mapped[list["LeaveRequest"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 class LeaveType(enum.Enum):
     annual = "annual"
@@ -48,9 +48,9 @@ class LeaveRequest(Base):
     id: Mapped[int] = mapped_column("id", Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column("user_id", ForeignKey("user.id"), nullable=False)
     leave_type: Mapped[LeaveType] = mapped_column("leave_type", Enum(LeaveType), nullable=False)
-    start_date: Mapped[datetime] = mapped_column("start_date", Date, nullable=False)
-    end_date: Mapped[datetime] = mapped_column("end_date", Date, nullable=False)
-    hours: Mapped[float] = mapped_column("hours", Float, nullable=False)  # requested hours
+    start_date: Mapped[date] = mapped_column("start_date", Date, nullable=False)
+    end_date: Mapped[date] = mapped_column("end_date", Date, nullable=False)
+    hours: Mapped[float] = mapped_column("hours", Float, nullable=False)
     reason: Mapped[str] = mapped_column("reason", Text, default="")
     status: Mapped[LeaveStatus] = mapped_column("status", Enum(LeaveStatus), default=LeaveStatus.pending)
     created_at: Mapped[datetime] = mapped_column("created_at", DateTime, default=datetime.utcnow)
